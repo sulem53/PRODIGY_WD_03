@@ -1,0 +1,124 @@
+:root {
+  --slate: #2F3B35;
+  --slate-dark: #222B27;
+  --wood: #8A5A35;
+  --chalk: #F1F1EA;
+  --chalk-dim: rgba(241, 241, 234, .55);
+  --x: #F2D16B;   /* yellow chalk */
+  --o: #F28AA0;   /* pink chalk */
+  --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --body: "Nunito", "Segoe UI", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  font-family: var(--body);
+  color: var(--chalk);
+  background: #D9CBB0; /* classroom wall */
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 12px;
+}
+
+/* The chalkboard */
+.board-frame {
+  width: 100%; max-width: 520px;
+  padding: 28px 24px 30px;
+  border: 14px solid var(--wood);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(255,255,255,.04), transparent 50%),
+    var(--slate);
+  box-shadow: 0 18px 40px rgba(60, 40, 20, .35), inset 0 0 40px rgba(0,0,0,.35);
+  text-align: center;
+}
+
+h1 { font-family: var(--hand); font-weight: 400; font-size: 2.8rem; margin-bottom: 14px; transform: rotate(-1.5deg); }
+
+/* Toggles */
+.options { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px; }
+.toggle { display: inline-flex; border: 2px dashed var(--chalk-dim); border-radius: 30px; padding: 4px; }
+.opt {
+  background: none; border: 0; color: var(--chalk-dim);
+  font-family: var(--hand); font-size: 1.2rem;
+  padding: 6px 16px; border-radius: 24px; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.opt:hover { color: var(--chalk); }
+.opt.active { background: var(--chalk); color: var(--slate); }
+.hidden { display: none; }
+
+/* Scores */
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.score {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px; border-radius: 8px;
+  border: 2px solid transparent;
+  font-size: .85rem; color: var(--chalk-dim);
+  transition: border-color .2s;
+}
+.score strong { font-family: var(--hand); font-size: 1.9rem; font-weight: 400; color: var(--chalk); line-height: 1.1; }
+.mark-label { font-family: var(--hand); font-size: 1.3rem; }
+.score.x .mark-label { color: var(--x); }
+.score.o .mark-label { color: var(--o); }
+.score.turn.x { border-color: var(--x); }
+.score.turn.o { border-color: var(--o); }
+
+.status { font-family: var(--hand); font-size: 1.5rem; min-height: 2.2rem; margin-bottom: 10px; }
+
+/* Board: hand-drawn grid lines using cell borders */
+.board {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  width: min(330px, 80vw); aspect-ratio: 1; margin: 0 auto 22px;
+}
+.cell {
+  background: transparent; border: 0; cursor: pointer;
+  border-color: var(--chalk-dim); border-style: solid;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.cell:nth-child(-n+6) { border-bottom-width: 4px; }
+.cell:not(:nth-child(3n)) { border-right-width: 4px; }
+.cell:hover:not(:disabled) { background: rgba(255,255,255,.05); }
+.cell:disabled { cursor: default; }
+.cell:focus-visible { outline: 3px dashed var(--chalk); outline-offset: -8px; }
+
+/* Marks drawn as SVG strokes */
+.cell svg { width: 70%; height: 70%; overflow: visible; }
+.cell svg path, .cell svg circle {
+  fill: none; stroke-width: 9; stroke-linecap: round;
+  stroke-dasharray: 200; stroke-dashoffset: 200;
+  animation: draw .35s ease-out forwards;
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.5));
+}
+.cell svg.x path { stroke: var(--x); }
+.cell svg.x path:nth-child(2) { animation-delay: .15s; }
+.cell svg.o circle { stroke: var(--o); stroke-dasharray: 260; stroke-dashoffset: 260; animation-duration: .45s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Winning cells get circled */
+.cell.win { background: rgba(255,255,255,.1); border-radius: 50%; }
+.board.over .cell:not(.win) svg { opacity: .35; }
+
+/* Buttons */
+.actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.chalk-btn {
+  font-family: var(--hand); font-size: 1.3rem;
+  padding: 8px 22px; border-radius: 6px; cursor: pointer;
+  background: var(--chalk); color: var(--slate); border: 2px solid var(--chalk);
+  transition: transform .15s;
+}
+.chalk-btn:hover { transform: rotate(-2deg) scale(1.03); }
+.chalk-btn.ghost { background: transparent; color: var(--chalk); }
+.chalk-btn:focus-visible, .opt:focus-visible { outline: 2px dashed var(--x); outline-offset: 3px; }
+
+@media (max-width: 420px) {
+  .board-frame { border-width: 10px; padding: 20px 12px; }
+  .opt { font-size: 1.05rem; padding: 5px 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell svg path, .cell svg circle { animation: none; stroke-dashoffset: 0; }
+}
